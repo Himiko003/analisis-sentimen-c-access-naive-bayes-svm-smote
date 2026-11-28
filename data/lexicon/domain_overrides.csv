@@ -1,0 +1,38 @@
+word,weight,reason
+bagus,3,Makna literal positif pada ulasan aplikasi (di InSet mentah muncul ganda dengan bobot bersih negatif)
+cepat,3,Makna literal positif untuk performa aplikasi (di InSet mentah net=0)
+mudah,3,Makna literal positif untuk kemudahan penggunaan aplikasi
+lambat,-3,Makna literal negatif untuk performa aplikasi (di InSet mentah hanya ada lambat-lambat)
+kecewa,-4,Kata dasar negatif yang sangat umum pada ulasan (di InSet mentah hanya ada kekecewaan)
+jelek,-4,Penegasan polaritas negatif pada ulasan aplikasi
+buruk,-4,Penegasan polaritas negatif pada ulasan aplikasi
+error,-4,Istilah teknis negatif yang dominan pada ulasan aplikasi
+gagal,-4,Istilah kegagalan fungsi pada ulasan aplikasi
+membantu,3,Makna literal positif pada ulasan layanan
+nyaman,3,Makna literal positif pada pengalaman pengguna
+susah,-3,Makna literal negatif untuk kesulitan penggunaan
+ribet,-3,Istilah informal negatif untuk alur yang rumit
+parah,-4,Istilah negatif untuk keluhan berat
+crash,-4,Istilah teknis kegagalan aplikasi
+lag,-3,Istilah teknis keterlambatan respons aplikasi
+keren,3,Pujian positif terhadap kualitas aplikasi pada 15 ulasan asli (tidak ada di InSet)
+payah,-4,Keluhan negatif terhadap kinerja aplikasi pada 26 ulasan asli (tidak ada di InSet)
+kacau,-4,Keluhan negatif ketidakberesan sistem/jadwal pada 20 ulasan asli (tidak ada di InSet)
+akurat,3,Penilaian positif ketepatan jadwal pada 23 ulasan asli (tidak ada di InSet)
+terpercaya,4,Penilaian positif kepercayaan pengguna pada ulasan asli (tidak ada di InSet)
+profesional,3,Penilaian positif kualitas layanan pada ulasan asli (tidak ada di InSet)
+jos,3,Ekspresi kepuasan informal positif pada 5 ulasan asli (tidak ada di InSet)
+cihuy,2,Ekspresi kepuasan informal positif pada ulasan asli (tidak ada di InSet)
+mantap,4,Pujian kuat positif pada 32 ulasan asli
+jelas,2,Makna literal positif kejelasan informasi (di InSet mentah -2; sering dinegasi 'tidak jelas')
+lengkap,2,Makna literal positif kelengkapan fitur (di InSet mentah -1; mis. 'keren & lengkap')
+suka,3,Penegasan polaritas positif pada ulasan aplikasi
+ngaret,-3,Istilah keterlambatan jadwal kereta pada 5 ulasan asli
+ngaco,-4,Keluhan negatif ketidakberesan jadwal/fitur pada 3 ulasan asli
+scam,-5,Keluhan berat dugaan penipuan transaksi saldo pada 3 ulasan asli
+berisik,-3,Keluhan negatif gangguan iklan pada ulasan asli
+terbantu,3,Pujian positif manfaat aplikasi pada 3 ulasan asli
+helpful,3,Pujian positif manfaat aplikasi (Bahasa Inggris) pada 3 ulasan asli
+delay,-3,Keluhan keterlambatan pembaruan saldo/layanan pada 4 ulasan asli
+stuck,-3,Keluhan aplikasi macet pada tampilan logo pada 21 ulasan asli
+terlambat,-3,Makna literal negatif keterlambatan jadwal kereta

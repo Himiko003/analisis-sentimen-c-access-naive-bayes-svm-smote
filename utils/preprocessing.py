@@ -199,25 +199,31 @@ def preprocess_text(text: str) -> str:
 
 
 def preprocess_dataframe(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, object]]:
-    """Validate manual annotations and preprocess only verified reviews."""
-    required_cols = {"review_id", "content", "sentiment", "annotation_status"}
+    """Validate labeled dataset and preprocess verified/lexicon-labeled reviews."""
+    required_cols = {"review_id", "content", "sentiment"}
     missing = required_cols - set(df.columns)
     if missing:
-        raise ValueError(f"Kolom wajib hasil anotasi tidak ditemukan: {sorted(missing)}")
+        raise ValueError(f"Kolom wajib hasil pelabelan tidak ditemukan: {sorted(missing)}")
 
     total_rows = int(len(df))
     work_df = df.copy()
     work_df["content"] = work_df["content"].fillna("").astype(str)
     work_df["sentiment"] = work_df["sentiment"].fillna("").astype(str).str.strip().str.lower()
-    work_df["annotation_status"] = (
-        work_df["annotation_status"].fillna("").astype(str).str.strip().str.lower()
-    )
 
-    ambigu_count = int((work_df["annotation_status"] == "ambigu").sum())
-    unlabeled_count = int((work_df["annotation_status"] == "belum_dilabeli").sum())
+    if "annotation_status" in work_df.columns:
+        work_df["annotation_status"] = (
+            work_df["annotation_status"].fillna("").astype(str).str.strip().str.lower()
+        )
+        ambigu_count = int((work_df["annotation_status"] == "ambigu").sum())
+        unlabeled_count = int((work_df["annotation_status"] == "belum_dilabeli").sum())
+        status_mask = work_df["annotation_status"] == "terverifikasi"
+    else:
+        ambigu_count = 0
+        unlabeled_count = int((~work_df["sentiment"].isin(VALID_SENTIMENTS)).sum())
+        status_mask = pd.Series(True, index=work_df.index)
 
     verified_mask = (
-        (work_df["annotation_status"] == "terverifikasi")
+        status_mask
         & (work_df["sentiment"].isin(VALID_SENTIMENTS))
         & (work_df["content"].str.strip() != "")
     )
@@ -225,7 +231,7 @@ def preprocess_dataframe(df: pd.DataFrame) -> Tuple[pd.DataFrame, Dict[str, obje
 
     if work_df.empty:
         raise ValueError(
-            "Belum ada ulasan berstatus 'terverifikasi' dengan label valid (negatif/netral/positif)."
+            "Belum ada ulasan berlabel valid (negatif/netral/positif) yang siap dipreprocessing."
         )
 
     verified_count = int(len(work_df))

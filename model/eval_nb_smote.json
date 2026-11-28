@@ -1,0 +1,120 @@
+{
+    "experiment_type": "research",
+    "is_simulation": false,
+    "scenario_key": "nb_smote",
+    "scenario_name": "Naive Bayes + SMOTE",
+    "algorithm": "MultinomialNB",
+    "use_smote": true,
+    "score_type": "predict_proba",
+    "model_params": {
+        "alpha": 1.0,
+        "class_prior": null,
+        "fit_prior": true,
+        "force_alpha": true
+    },
+    "smote_params": {
+        "k_neighbors": 5,
+        "random_state": 42,
+        "applied_on": "train_only"
+    },
+    "labels": [
+        "negatif",
+        "netral",
+        "positif"
+    ],
+    "label_mapping": {
+        "negatif": 0,
+        "netral": 1,
+        "positif": 2
+    },
+    "train_samples_before_smote": 1344,
+    "train_samples_used": 3003,
+    "test_samples": 337,
+    "class_distribution_train": {
+        "negatif": 1001,
+        "netral": 1001,
+        "positif": 1001
+    },
+    "class_distribution_test": {
+        "negatif": 251,
+        "netral": 8,
+        "positif": 78
+    },
+    "training_time_sec": 0.0012,
+    "evaluation_time_sec": 0.0093,
+    "accuracy": 82.79,
+    "precision_macro": 62.09,
+    "recall_macro": 60.44,
+    "f1_macro": 59.17,
+    "precision_weighted": 87.17,
+    "recall_weighted": 82.79,
+    "f1_weighted": 84.48,
+    "confusion_matrix": [
+        [
+            225,
+            20,
+            6
+        ],
+        [
+            6,
+            2,
+            0
+        ],
+        [
+            22,
+            4,
+            52
+        ]
+    ],
+    "classification_report": {
+        "negatif": {
+            "precision": 0.8893280632411067,
+            "recall": 0.896414342629482,
+            "f1-score": 0.8928571428571429,
+            "support": 251.0
+        },
+        "netral": {
+            "precision": 0.07692307692307693,
+            "recall": 0.25,
+            "f1-score": 0.11764705882352941,
+            "support": 8.0
+        },
+        "positif": {
+            "precision": 0.896551724137931,
+            "recall": 0.6666666666666666,
+            "f1-score": 0.7647058823529411,
+            "support": 78.0
+        },
+        "accuracy": 0.827893175074184,
+        "macro avg": {
+            "precision": 0.6209342881007048,
+            "recall": 0.6043603364320496,
+            "f1-score": 0.5917366946778712,
+            "support": 337.0
+        },
+        "weighted avg": {
+            "precision": 0.8717144301829703,
+            "recall": 0.827893175074184,
+            "f1-score": 0.8447934069770342,
+            "support": 337.0
+        }
+    },
+    "smote_info": {
+        "applied_on": "train_only",
+        "k_neighbors": 5,
+        "random_state": 42,
+        "before_smote": {
+            "negatif": 1001,
+            "netral": 33,
+            "positif": 310
+        },
+        "after_smote": {
+            "negatif": 1001,
+            "netral": 1001,
+            "positif": 1001
+        },
+        "train_samples_before": 1344,
+        "train_samples_after": 3003,
+        "min_feature_value": 0.000176975240064714
+    }
+}

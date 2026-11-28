@@ -1,0 +1,106 @@
+word,reason
+aplikasi,Objek ulasan (961 kemunculan; berbobot -4 di InSet mentah)
+yang,Kata hubung (271 kemunculan; berbobot -5 di InSet mentah)
+sudah,Kata keterangan aspek (322 kemunculan; berbobot +1 di InSet mentah)
+saldo,Istilah domain transaksi (238 kemunculan; berbobot +2 di InSet mentah)
+ada,Kata kerja eksistensial (216 kemunculan; berbobot +1 di InSet mentah)
+saja,Kata fungsi pembatas (212 kemunculan; berbobot -3 di InSet mentah)
+saya,Pronomina orang pertama (203 kemunculan; berbobot -3 di InSet mentah)
+aku,Pronomina orang pertama
+kereta,Objek layanan transportasi (193 kemunculan; berbobot -4 di InSet mentah)
+mau,Kata modalitas (178 kemunculan; berbobot +4 di InSet mentah)
+masuk,Kata kerja netral konteks (175 kemunculan; berbobot -3 di InSet mentah)
+sering,Kata keterangan frekuensi (163 kemunculan; berbobot +3 di InSet mentah)
+tolong,Kata permohonan umum (147 kemunculan; berbobot +1 di InSet mentah)
+lagi,Kata keterangan aspek (144 kemunculan; berbobot -3 di InSet mentah)
+kalau,Konjungsi syarat (131 kemunculan; berbobot -1 di InSet mentah)
+buat,Preposisi/kata kerja umum (128 kemunculan; berbobot +1 di InSet mentah)
+cek,Kata kerja netral fitur aplikasi (100 kemunculan; berbobot -4 di InSet mentah)
+sama,Kata pembanding/preposisi (94 kemunculan; berbobot +3 di InSet mentah)
+lebih,Kata pembanding netral (92 kemunculan; berbobot +1 di InSet mentah)
+dari,Preposisi (88 kemunculan; berbobot -3 di InSet mentah)
+jadi,Kata penghubung/kerja umum (86 kemunculan; berbobot -1 di InSet mentah)
+ya,Partikel percakapan (79 kemunculan; berbobot +4 di InSet mentah)
+apa,Kata tanya (59 kemunculan; berbobot -3 di InSet mentah)
+harus,Kata modalitas keharusan (57 kemunculan; berbobot -5 di InSet mentah)
+isi,Kata kerja netral transaksi saldo (53 kemunculan; berbobot -3 di InSet mentah)
+cuma,Kata pembatas (52 kemunculan; berbobot -3 di InSet mentah)
+cuman,Kata pembatas informal
+beli,Kata kerja transaksi netral (50 kemunculan; berbobot -1 di InSet mentah)
+karena,Konjungsi sebab (46 kemunculan; berbobot -3 di InSet mentah)
+daftar,Kata kerja/benda netral akun (45 kemunculan; berbobot -2 di InSet mentah)
+guna,Kata dasar netral fitur (42 kemunculan; berbobot +1 di InSet mentah)
+akses,Istilah teknis netral (37 kemunculan; berbobot +2 di InSet mentah)
+lewat,Preposisi/kata kerja netral (36 kemunculan; berbobot -3 di InSet mentah)
+lain,Kata sifat pembeda netral (36 kemunculan; berbobot -4 di InSet mentah)
+makin,Kata keterangan tingkat (34 kemunculan; berbobot +2 di InSet mentah)
+liat,Kata kerja persepsi netral (34 kemunculan; berbobot +1 di InSet mentah)
+lihat,Kata kerja persepsi netral
+kadang,Kata keterangan frekuensi (33 kemunculan; berbobot +3 di InSet mentah)
+mulu,Partikel informal frekuensi (82 kemunculan; berbobot +1 di InSet mentah)
+mending,Kata pembanding saran (40 kemunculan; berbobot -1 di InSet mentah)
+jadwal,Istilah domain jadwal kereta
+kartu,Istilah domain KMT/kartu
+stasiun,Istilah domain lokasi
+tiket,Istilah domain transaksi
+top,Bagian frasa layanan 'top up'
+up,Bagian frasa layanan 'top up'
+kmt,Singkatan Kartu Multi Trip
+bisa,Modalitas kemampuan netral
+dapat,Modalitas kemampuan netral
+informasi,Kata benda netral
+bintang,Kata benda netral
+opsi,Kata benda netral fitur
+pengembang,Kata benda netral fitur
+login,Kata kerja teknis netral
+update,Kata kerja teknis netral
+buka,Kata kerja netral
+tutup,Kata kerja netral
+pakai,Kata kerja netral
+bayar,Kata kerja transaksi netral
+kembali,Kata kerja netral
+balik,Kata kerja netral
+keluar,Kata kerja netral
+datang,Kata kerja netral
+pergi,Kata kerja netral
+naik,Kata kerja netral
+turun,Kata kerja netral
+ambil,Kata kerja netral
+kasih,Kata kerja netral
+coba,Kata kerja netral
+minta,Kata kerja netral
+suruh,Kata kerja netral
+katanya,Kata keterangan kutipan
+malah,Konjungsi kontras informal
+kayak,Preposisi perbandingan informal
+seperti,Preposisi perbandingan
+bikin,Kata kerja kausatif netral
+memang,Kata keterangan penegas
+padahal,Konjungsi kontras
+sekarang,Kata keterangan waktu
+masih,Kata keterangan aspek
+terus,Kata keterangan aspek
+sampai,Preposisi batas
+untuk,Preposisi
+dengan,Preposisi
+dalam,Preposisi
+agar,Konjungsi tujuan
+punya,Kata kerja kepemilikan netral
+orang,Kata benda netral
+hari,Kata benda waktu
+jam,Kata benda waktu
+kali,Kata keterangan frekuensi
+nya,Klitika pronomina
+si,Artikel informal
+nih,Partikel informal
+deh,Partikel informal
+lah,Partikel informal
+dong,Partikel informal
+sih,Partikel informal
+kok,Partikel tanya informal
+memperbarui,Kata kerja teknis netral
+perbarui,Kata kerja teknis netral
+digunakan,Kata kerja pasif netral
+dibuka,Kata kerja pasif netral
+dihubungkan,Kata kerja pasif netral
+transaksi,Kata benda layanan transaksi netral

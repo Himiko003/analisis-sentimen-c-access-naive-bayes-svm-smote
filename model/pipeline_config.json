@@ -1,0 +1,54 @@
+{
+    "data_path": "data/dataset_preprocessing.csv",
+    "total_samples": 1681,
+    "train_samples": 1344,
+    "test_samples": 337,
+    "split_ratio": "80:20",
+    "test_size": 0.2,
+    "random_state": 42,
+    "stratified": true,
+    "label_mapping": {
+        "negatif": 0,
+        "netral": 1,
+        "positif": 2
+    },
+    "class_distribution": {
+        "total": {
+            "negatif": 1252,
+            "netral": 41,
+            "positif": 388
+        },
+        "train": {
+            "negatif": 1001,
+            "netral": 33,
+            "positif": 310
+        },
+        "test": {
+            "negatif": 251,
+            "netral": 8,
+            "positif": 78
+        }
+    },
+    "tfidf_config": {
+        "max_features": 5000,
+        "ngram_range": [
+            1,
+            2
+        ],
+        "min_df": 2,
+        "max_df": 0.95,
+        "fitted_on": "train_only"
+    },
+    "tfidf_num_features": 1950,
+    "experiment_type": "research",
+    "is_simulation": false,
+    "library_versions": {
+        "python": "3.13.3",
+        "scikit_learn": "1.6.1",
+        "imbalanced_learn": "0.14.2",
+        "numpy": "2.2.6",
+        "pandas": "2.2.3",
+        "scipy": "1.15.3",
+        "joblib": "1.5.1"
+    }
+}

@@ -1,76 +1,82 @@
+"""Halaman Preprocessing — Satu tahap Lexicon-Safe Unified Preprocessing (tanpa stemming)."""
+
 import os
+
 import pandas as pd
 import streamlit as st
 
-from utils.annotation import LABELED_DATA_PATH, atomic_save_csv, get_annotation_summary
-from utils.preprocessing import NEGATION_WORDS, preprocess_dataframe
+from utils.annotation import LABELED_DATA_PATH, RAW_DATA_PATH, atomic_save_csv, deduplicate_raw_dataset
+from utils.dashboard_ui import apply_academic_theme, render_empty_state, render_page_header
+from utils.unified_preprocessing import get_protected_tokens, unified_preprocess_dataframe
 
 st.set_page_config(
-    page_title="Preprocessing",
+    page_title="Preprocessing | Analisis Sentimen C-Access",
     page_icon="🧹",
     layout="wide",
 )
 
-st.title("🧹 Preprocessing Data")
-st.markdown("---")
+apply_academic_theme()
 
-OUTPUT_PATH = "data/dataset_preprocessing.csv"
-
-if not os.path.exists(LABELED_DATA_PATH):
-    st.warning(
-        f"File `{LABELED_DATA_PATH}` belum tersedia. "
-        "Silakan buka halaman **Annotation** terlebih dahulu untuk menginisialisasi dan melabeli ulasan."
-    )
-    st.stop()
-
-labeled_df = pd.read_csv(
-    LABELED_DATA_PATH,
-    dtype={"review_id": str, "sentiment": str, "annotation_status": str, "notes": str},
+render_page_header(
+    title="Unified Preprocessing Data (Tanpa Stemming)",
+    subtitle=(
+        "Satu tahap preprocessing terpadu sebelum Lexicon-Based Labeling: cleaning, case folding, "
+        "normalisasi slang, dan stopword removal selektif (tanpa stemming Sastrawi)."
+    ),
+    dataset_name="Ulasan Aplikasi C-Access",
 )
-summary = get_annotation_summary(labeled_df)
 
 st.info(
-    f"Sumber data: `{LABELED_DATA_PATH}` (**{summary['total']}** ulasan unik). "
-    "Hanya ulasan berstatus **`terverifikasi`** yang akan diproses untuk training. "
-    "Ulasan **`ambigu`** dan **`belum_dilabeli`** tidak diikutsertakan."
+    "**Metodologi Final:** Preprocessing hanya dijalankan **satu kali** sebelum Lexicon-Based Labeling "
+    "dan **tidak ada preprocessing kedua** setelah labeling. Kata negasi, intensifier, downtoner, "
+    "konjungsi kontras, seluruh kata lexicon, dan token domain phrases dilindungi dari stopword removal."
 )
 
-m1, m2, m3 = st.columns(3)
-m1.metric("✅ Siap Diproses (Terverifikasi)", summary["terverifikasi"])
-m2.metric("❓ Dilewati (Ambigu)", summary["ambigu"])
-m3.metric("⏳ Dilewati (Belum Dilabeli)", summary["belum_dilabeli"])
-
-with st.expander("Kata Negasi yang Dipertahankan"):
-    st.write(", ".join(sorted(NEGATION_WORDS)))
-
-if summary["terverifikasi"] == 0:
-    st.warning(
-        "Belum ada ulasan berstatus `terverifikasi`. "
-        "Silakan lakukan anotasi sentimen pada halaman **Annotation** terlebih dahulu."
+if not os.path.exists(RAW_DATA_PATH):
+    render_empty_state(
+        title="Dataset Mentah Belum Tersedia",
+        description=f"File `{RAW_DATA_PATH}` tidak ditemukan.",
+        next_step="Lakukan pengambilan data pada halaman Crawling terlebih dahulu.",
     )
     st.stop()
 
-if st.button("🧹 Mulai Preprocessing", use_container_width=True):
-    with st.spinner("Memproses data terverifikasi (cleaning, normalisasi, stopword, stemming)..."):
-        processed_df, stats = preprocess_dataframe(labeled_df)
-        atomic_save_csv(processed_df, OUTPUT_PATH)
+raw_df = pd.read_csv(RAW_DATA_PATH)
+dedup_df, dedup_stats = deduplicate_raw_dataset(raw_df)
 
-    st.success(f"Preprocessing berhasil! Hasil disimpan secara atomik ke `{OUTPUT_PATH}`.")
+m1, m2, m3 = st.columns(3)
+m1.metric("Baris Raw", f"{dedup_stats['raw_count']:,}")
+m2.metric("Duplikat Dihapus", f"{dedup_stats['duplicates_removed']:,}")
+m3.metric("Ulasan Unik Siap Preprocessing", f"{dedup_stats['dedup_count']:,}")
 
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Input Terverifikasi", stats["verified_input"])
-    c2.metric("Ambigu / Belum Dilabeli Dilewati", stats["skipped_ambigu"] + stats["skipped_unlabeled"])
-    c3.metric("Teks Kosong Dihapus", stats["empty_removed"])
-    c4.metric("Data Bersih Final", stats["final_count"])
+with st.expander("Perlindungan Token Lexicon (Stopword Selective)"):
+    st.write(f"Total token dilindungi dari penghapusan stopword: **{len(get_protected_tokens()):,}** token.")
 
-    st.markdown("### Distribusi Sentimen Hasil Preprocessing")
-    st.json(stats["sentiment_counts"])
+if st.button("Jalankan Unified Preprocessing", type="primary", use_container_width=True):
+    with st.spinner("Menjalankan Lexicon-Safe Unified Preprocessing (tanpa stemming)..."):
+        prepped_df, stats = unified_preprocess_dataframe(dedup_df)
+        # Simpan/perbarui kolom preprocessed_text jika labeled_dataset.csv sudah ada
+        if os.path.exists(LABELED_DATA_PATH):
+            existing = pd.read_csv(LABELED_DATA_PATH, dtype={"review_id": str})
+            if len(existing) == len(prepped_df):
+                prepped_map = dict(zip(prepped_df["review_id"], prepped_df["preprocessed_text"]))
+                clean_map = dict(zip(prepped_df["review_id"], prepped_df["clean_text"]))
+                existing["clean_text"] = existing["review_id"].map(clean_map)
+                existing["preprocessed_text"] = existing["review_id"].map(prepped_map)
+                atomic_save_csv(existing, LABELED_DATA_PATH)
 
-    st.markdown("### Preview Hasil Preprocessing")
+    st.success("Unified Preprocessing selesai! Lanjutkan ke halaman **Annotation (Lexicon Labeling)**.")
+    c1, c2, c3 = st.columns(3)
+    c1.metric("Total Input", f"{stats['total_input']:,}")
+    c2.metric("Teks Non-Kosong", f"{stats['non_empty_count']:,}")
+    c3.metric("Teks Kosong", f"{stats['empty_count']:,}")
+
     st.dataframe(
-        processed_df[["review_id", "content", "sentiment", "label", "clean_text", "preprocessed_text"]].head(15),
+        prepped_df[["review_id", "content", "clean_text", "preprocessed_text"]].head(20),
         use_container_width=True,
+        hide_index=True,
     )
-elif os.path.exists(OUTPUT_PATH):
-    existing_df = pd.read_csv(OUTPUT_PATH)
-    st.caption(f"File `{OUTPUT_PATH}` saat ini tersedia dengan {len(existing_df)} baris.")
+elif os.path.exists("data/dataset_preprocessing.csv"):
+    existing_prep = pd.read_csv("data/dataset_preprocessing.csv")
+    st.caption(
+        f"File `data/dataset_preprocessing.csv` saat ini tersedia dengan **{len(existing_prep):,}** baris siap model."
+    )

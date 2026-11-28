@@ -1,160 +1,227 @@
+"""Halaman Lexicon-Based Sentiment Labeling."""
+
+import os
+
 import pandas as pd
 import streamlit as st
 
 from utils.annotation import (
     LABELED_DATA_PATH,
+    RAW_DATA_PATH,
     atomic_save_csv,
-    get_annotation_summary,
-    load_or_init_labeled_dataset,
-    merge_imported_annotations,
-    update_single_annotation,
+    deduplicate_raw_dataset,
 )
+from utils.dashboard_ui import (
+    apply_academic_theme,
+    build_sentiment_distribution_chart,
+    render_empty_state,
+    render_page_header,
+)
+from utils.lexicon import (
+    LEXICON_SOURCE_INFO,
+    get_lexicon_summary,
+    label_dataframe_with_lexicon,
+    load_lexicon_weights,
+    load_slang_dictionary,
+    score_review_lexicon,
+)
+from utils.preprocessing import VALID_SENTIMENTS
+from utils.unified_preprocessing import unified_preprocess_dataframe, unified_preprocess_text
 
 st.set_page_config(
-    page_title="Annotation",
+    page_title="Lexicon Labeling | Analisis Sentimen C-Access",
     page_icon="🏷️",
     layout="wide",
 )
 
-st.title("🏷️ Anotasi Sentimen Manual")
-st.markdown("---")
+apply_academic_theme()
+
+render_page_header(
+    title="Lexicon-Based Sentiment Labeling",
+    subtitle=(
+        "Pelabelan sentimen otomatis menggunakan kamus polaritas Bahasa Indonesia "
+        "dengan penanganan negasi, intensifier, dan normalisasi slang."
+    ),
+    dataset_name="Ulasan Aplikasi C-Access",
+)
 
 st.info(
-    "Label sentimen ditetapkan berdasarkan **makna teks ulasan (`content`)**, "
-    "bukan berdasarkan rating (`score`). Setiap perubahan disimpan secara atomik ke "
-    f"`{LABELED_DATA_PATH}` agar progres tidak hilang."
+    "**Metodologi Pelabelan:** Label sentimen (`negatif`, `netral`, `positif`) dihasilkan "
+    "**secara otomatis** berdasarkan skor polaritas kata pada teks ulasan (`content`). "
+    "Rating Google Play (`score`) **tidak digunakan** sebagai sumber label dan hanya disimpan sebagai metadata."
 )
 
-df = load_or_init_labeled_dataset()
-summary = get_annotation_summary(df)
+# ============================================================
+# INFORMASI SUMBER LEXICON & ATURAN SCORING
+# ============================================================
+with st.expander("Informasi Sumber Lexicon & Aturan Scoring", expanded=False):
+    c_src, c_rule = st.columns(2, gap="large")
+    with c_src:
+        st.markdown(
+            f"""
+            **Sumber Kamus Sentimen:**
+            - **Lexicon Utama:** {LEXICON_SOURCE_INFO['name']}
+            - **Peneliti:** {LEXICON_SOURCE_INFO['authors']} ({LEXICON_SOURCE_INFO['reference']})
+            - **Repository:** {LEXICON_SOURCE_INFO['repository']}
+            - **Lisensi / Ketentuan:** {LEXICON_SOURCE_INFO['license_note']}
+            - **Penyesuaian Domain:** `{LEXICON_SOURCE_INFO['domain_overrides']}`
+            - **Kamus Slang:** `{LEXICON_SOURCE_INFO['slang_dict']}`
+            """
+        )
+    with c_rule:
+        st.markdown(
+            """
+            **Aturan Perhitungan Skor:**
+            - `Score > 0` → **Positif** (`2`)
+            - `Score = 0` → **Netral** (`1`)
+            - `Score < 0` → **Negatif** (`0`)
+            - **Negation Handling:** Kata negasi (*tidak, bukan, belum, kurang, tak, tanpa*) membalik polaritas kata pada jendela klausa yang sama.
+            - **Intensifier:** Penguat naik (*sangat, amat, terlalu, banget, sekali*) mengali bobot `1.3x–1.5x`; penguat turun (*cukup, agak, lumayan*) mengali `0.5x`.
+            - **No Lexicon Match:** Review tanpa kata sentimen diberi status `unlabeled` (tidak otomatis menjadi `netral` dan tidak langsung masuk dataset training).
+            """
+        )
 
-c1, c2, c3, c4, c5 = st.columns(5)
-c1.metric("📄 Total Unik", summary["total"])
-c2.metric("✅ Terverifikasi", summary["terverifikasi"])
-c3.metric("❓ Ambigu", summary["ambigu"])
-c4.metric("⏳ Belum Dilabeli", summary["belum_dilabeli"])
-progress_pct = (summary["terverifikasi"] / summary["total"] * 100) if summary["total"] else 0.0
-c5.metric("📊 Progres Verifikasi", f"{progress_pct:.1f}%")
+# ============================================================
+# CEK DATASET SUMBER & PROSES LABELING
+# ============================================================
+if not os.path.exists(RAW_DATA_PATH):
+    render_empty_state(
+        title="Dataset Mentah Belum Tersedia",
+        description=f"File `{RAW_DATA_PATH}` tidak ditemukan.",
+        next_step="Lakukan pengumpulan data terlebih dahulu pada halaman Crawling.",
+    )
+    st.stop()
 
-if summary["total"] > 0:
-    st.progress(summary["terverifikasi"] / summary["total"])
+raw_df = pd.read_csv(RAW_DATA_PATH)
+dedup_df, dedup_stats = deduplicate_raw_dataset(raw_df)
 
-st.caption(
-    f"Distribusi label terverifikasi — Negatif: **{summary['negatif']}** | "
-    f"Netral: **{summary['netral']}** | Positif: **{summary['positif']}**"
-)
+col_btn, col_info = st.columns([1.2, 2.0])
+with col_btn:
+    run_labeling = st.button(
+        "Jalankan Lexicon-Based Labeling",
+        type="primary",
+        use_container_width=True,
+    )
+with col_info:
+    st.caption(
+        f"Sumber: `{RAW_DATA_PATH}` ({dedup_stats['raw_count']:,} baris mentah → "
+        f"{dedup_stats['dedup_count']:,} ulasan unik setelah deduplikasi)."
+    )
+
+if run_labeling:
+    with st.spinner("Menjalankan Unified Preprocessing & Lexicon-Based Labeling..."):
+        prepped_df, _ = unified_preprocess_dataframe(dedup_df)
+        weights = load_lexicon_weights()
+        slang = load_slang_dictionary()
+        labeled_df = label_dataframe_with_lexicon(
+            prepped_df, lexicon_weights=weights, slang_dict=slang, text_column="preprocessed_text"
+        )
+        atomic_save_csv(labeled_df, LABELED_DATA_PATH)
+
+        # Seleksi data berlabel valid langsung dari hasil unified preprocessing (tanpa preprocessing kedua)
+        valid_mask = (
+            labeled_df["sentiment"].fillna("").astype(str).str.strip().str.lower().isin(VALID_SENTIMENTS)
+            & (labeled_df["preprocessed_text"].fillna("").astype(str).str.strip() != "")
+        )
+        model_ready_df = labeled_df[valid_mask].copy().reset_index(drop=True)
+        atomic_save_csv(model_ready_df, "data/dataset_preprocessing.csv")
+    st.success(
+        f"Lexicon-Based Labeling selesai! `{LABELED_DATA_PATH}` ({len(labeled_df):,} baris) dan "
+        f"`data/dataset_preprocessing.csv` ({len(model_ready_df):,} data valid) berhasil disimpan."
+    )
+
+# ============================================================
+# TAMPILKAN HASIL LABELING JIKA SUDAH TERSEDIA
+# ============================================================
+if os.path.exists(LABELED_DATA_PATH):
+    current_df = pd.read_csv(
+        LABELED_DATA_PATH,
+        dtype={
+            "review_id": str,
+            "sentiment": str,
+            "labeling_method": str,
+            "labeling_status": str,
+            "matched_positive_words": str,
+            "matched_negative_words": str,
+        },
+    )
+    summary = get_lexicon_summary(current_df)
+
+    if summary["lexicon_labeled"] == 0:
+        st.warning(
+            f"File `{LABELED_DATA_PATH}` saat ini belum memiliki hasil `lexicon_based`. "
+            "Klik tombol **Jalankan Lexicon-Based Labeling** di atas untuk memproses dataset."
+        )
+    else:
+        st.markdown("### Statistik Hasil Lexicon-Based Labeling")
+        m1, m2, m3, m4, m5, m6 = st.columns(6)
+        m1.metric("Total Review", f"{summary['total']:,}")
+        m2.metric("Diproses Lexicon", f"{summary['lexicon_labeled']:,}")
+        m3.metric("Dengan Match Lexicon", f"{summary['matched_reviews']:,}")
+        m4.metric("Tanpa Match Lexicon", f"{summary['no_match_reviews']:,}")
+        m5.metric("Balanced Neutral", f"{summary['balanced_neutral_reviews']:,}")
+        match_pct = (summary["matched_reviews"] / summary["total"] * 100.0) if summary["total"] else 0.0
+        m6.metric("Cakupan Match", f"{match_pct:.1f}%")
+
+        st.markdown("---")
+        c_chart, c_dl = st.columns([1.4, 1.0], gap="large")
+        with c_chart:
+            st.markdown("### Distribusi Label Hasil Lexicon")
+            fig = build_sentiment_distribution_chart(
+                {
+                    "negatif": summary["negatif"],
+                    "netral": summary["netral"],
+                    "positif": summary["positif"],
+                }
+            )
+            st.plotly_chart(fig, use_container_width=True)
+        with c_dl:
+            st.markdown("### Ekspor Dataset Hasil Labeling")
+            st.write(
+                f"- **Negatif:** {summary['negatif']:,}\n"
+                f"- **Netral:** {summary['netral']:,} *(balanced neutral)*\n"
+                f"- **Positif:** {summary['positif']:,}\n"
+                f"- **Unlabeled (No Match):** {summary['no_match_reviews']:,}"
+            )
+            csv_bytes = current_df.to_csv(index=False).encode("utf-8-sig")
+            st.download_button(
+                label="Download labeled_dataset.csv",
+                data=csv_bytes,
+                file_name="labeled_dataset.csv",
+                mime="text/csv",
+                use_container_width=True,
+            )
+
+        st.markdown("---")
+        st.markdown("### Preview Hasil Labeling & Kata Terdeteksi")
+        preview_cols = [
+            col
+            for col in [
+                "review_id",
+                "content",
+                "sentiment_score",
+                "sentiment_label",
+                "matched_positive_words",
+                "matched_negative_words",
+                "matched_word_count",
+                "labeling_status",
+                "labeling_method",
+                "score",
+            ]
+            if col in current_df.columns
+        ]
+        st.dataframe(current_df[preview_cols].head(30), use_container_width=True, hide_index=True)
 
 st.markdown("---")
-
-tab_focus, tab_batch = st.tabs(["📝 Anotasi Fokus (Satu per Satu)", "📤 Ekspor / Impor & Tabel"])
-
-with tab_focus:
-    f1, f2 = st.columns([1, 2])
-    with f1:
-        status_filter = st.selectbox(
-            "Filter Antrian Status",
-            ["belum_dilabeli", "ambigu", "terverifikasi", "semua"],
-        )
-    with f2:
-        search_kw = st.text_input("🔍 Cari Teks Ulasan", key="ann_search")
-
-    queue_df = df.copy()
-    if status_filter != "semua":
-        queue_df = queue_df[queue_df["annotation_status"] == status_filter]
-    if search_kw.strip():
-        queue_df = queue_df[
-            queue_df["content"].str.contains(search_kw.strip(), case=False, na=False)
-        ]
-    queue_df = queue_df.reset_index(drop=True)
-
-    if queue_df.empty:
-        st.success("Tidak ada ulasan pada filter antrian ini.")
-    else:
-        idx = st.number_input(
-            f"Nomor Antrian (1 - {len(queue_df)})",
-            min_value=1,
-            max_value=len(queue_df),
-            value=1,
-            step=1,
-        )
-        row = queue_df.iloc[int(idx) - 1]
-        rid = row["review_id"]
-
-        st.markdown(f"**Review ID:** `{rid}` | **Tanggal:** `{row['date']}` | **Status Saat Ini:** `{row['annotation_status']}` | **Label:** `{row['sentiment'] or '-'}`")
-        st.caption(f"Metadata rating Play Store: {row['score']} (hanya referensi, tidak menentukan sentimen)")
-
-        st.text_area(
-            "Isi Teks Ulasan (`content`)",
-            value=row["content"],
-            height=150,
-            disabled=True,
-            key=f"content_view_{rid}",
-        )
-
-        notes_input = st.text_input(
-            "Catatan Peneliti (opsional, misalnya alasan ulasan ambigu)",
-            value=row["notes"],
-            key=f"notes_{rid}",
-        )
-
-        b1, b2, b3, b4 = st.columns(4)
-        action = None
-        if b1.button("😠 Negatif", use_container_width=True, key=f"btn_neg_{rid}"):
-            action = ("negatif", "terverifikasi")
-        if b2.button("😐 Netral", use_container_width=True, key=f"btn_net_{rid}"):
-            action = ("netral", "terverifikasi")
-        if b3.button("😊 Positif", use_container_width=True, key=f"btn_pos_{rid}"):
-            action = ("positif", "terverifikasi")
-        if b4.button("❓ Tandai Ambigu", use_container_width=True, key=f"btn_amb_{rid}"):
-            action = ("", "ambigu")
-
-        if action is not None:
-            new_sent, new_status = action
-            updated_df = update_single_annotation(
-                df,
-                review_id=rid,
-                sentiment=new_sent,
-                status=new_status,
-                notes=notes_input,
-            )
-            atomic_save_csv(updated_df, LABELED_DATA_PATH)
-            st.rerun()
-
-with tab_batch:
-    st.subheader("Ekspor File Anotasi")
-    export_csv = df.to_csv(index=False).encode("utf-8-sig")
-    st.download_button(
-        label="⬇ Download labeled_dataset.csv",
-        data=export_csv,
-        file_name="labeled_dataset.csv",
-        mime="text/csv",
-    )
-
-    st.markdown("---")
-    st.subheader("Impor CSV Hasil Anotasi (Aman & Tervalidasi)")
-    st.caption(
-        "File impor wajib memiliki kolom `review_id`, `sentiment`, dan `annotation_status`. "
-        "Baris berstatus `belum_dilabeli` pada file impor tidak akan menghapus anotasi yang sudah ada."
-    )
-    uploaded_file = st.file_uploader("Unggah CSV Anotasi", type=["csv"])
-    if uploaded_file is not None:
-        try:
-            imp_df = pd.read_csv(
-                uploaded_file,
-                dtype={"review_id": str, "sentiment": str, "annotation_status": str, "notes": str},
-            )
-            merged_df, merge_stats = merge_imported_annotations(df, imp_df)
-            st.success(
-                f"Validasi berhasil! {merge_stats['updated_count']} baris siap diperbarui "
-                f"({merge_stats['skipped_unlabeled']} baris belum_dilabeli dilewati)."
-            )
-            if st.button("💾 Terapkan & Simpan Impor Anotasi", use_container_width=True):
-                atomic_save_csv(merged_df, LABELED_DATA_PATH)
-                st.success("Hasil impor berhasil disimpan secara atomik.")
-                st.rerun()
-        except Exception as exc:
-            st.error(f"Gagal memvalidasi file impor: {exc}")
-
-    st.markdown("---")
-    st.subheader("Preview Tabel Anotasi")
-    st.dataframe(df.head(50), use_container_width=True)
+st.markdown("### Simulasi Skor Sentimen (Uji Interaktif)")
+sample_input = st.text_input(
+    "Uji kalimat ulasan untuk melihat skor & kata lexicon yang terdeteksi",
+    value="aplikasi bagus tapi sering error dan tidak cepat",
+)
+if sample_input.strip():
+    sample_res = score_review_lexicon(sample_input)
+    s1, s2, s3, s4 = st.columns(4)
+    s1.metric("Label", sample_res["sentiment_label"].capitalize())
+    s2.metric("Skor", f"{sample_res['sentiment_score']:.2f}")
+    s3.metric("Kata Positif", sample_res["matched_positive_words"] or "-")
+    s4.metric("Kata Negatif", sample_res["matched_negative_words"] or "-")

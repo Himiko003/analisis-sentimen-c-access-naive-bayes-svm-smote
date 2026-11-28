@@ -1,0 +1,35 @@
+phrase,weight,reason
+tidak bisa digunakan,-4,Frasa keluhan kegagalan fungsi utama aplikasi
+tidak dapat digunakan,-4,Frasa keluhan kegagalan fungsi aplikasi
+tidak bisa dibuka,-4,Frasa keluhan aplikasi gagal dibuka
+tidak bisa di buka,-4,Frasa keluhan aplikasi gagal dibuka (spasi)
+tidak bisa login,-4,Frasa keluhan kegagalan autentikasi
+gagal login,-4,Frasa keluhan kegagalan autentikasi
+tidak bisa dihubungkan,-4,Frasa keluhan kegagalan integrasi pembayaran/e-wallet
+tidak bisa meng update,-3,Frasa keluhan kegagalan pembaruan
+tidak bisa update,-3,Frasa keluhan kegagalan pembaruan
+tidak bisa masuk,-4,Frasa keluhan kegagalan akses atau saldo tidak masuk
+tidak bisa di gunakan,-4,Frasa keluhan kegagalan fungsi aplikasi (spasi)
+tidak masuk,-4,Frasa keluhan transaksi/saldo tidak masuk ke kartu
+tidak berfungsi,-4,Frasa keluhan fitur tidak bekerja
+tidak akurat,-4,Frasa keluhan ketidaksesuaian informasi jadwal
+tidak sesuai,-3,Frasa keluhan ketidaksesuaian informasi
+tidak jelas,-3,Frasa keluhan ketidakjelasan informasi/alur
+tidak bisa,-3,Frasa keluhan umum ketidakmampuan fungsi aplikasi
+tidak update,-3,Frasa keluhan jadwal/aplikasi tidak diperbarui
+belum update,-3,Frasa keluhan jadwal/aplikasi belum diperbarui
+saldo tidak masuk,-5,Frasa keluhan inti transaksi saldo gagal masuk ke kartu
+loading terus,-3,Frasa keluhan aplikasi macet memuat terus-menerus
+force close,-4,Frasa teknis kegagalan aplikasi berhenti mendadak
+top up,0,Frasa layanan transaksi netral (mencegah skor positif palsu)
+isi saldo,0,Frasa layanan transaksi netral
+cek saldo,0,Frasa layanan fitur netral
+perbarui saldo,0,Frasa layanan fitur netral
+cek jadwal,0,Frasa layanan fitur netral
+opsi pengembang,0,Istilah fitur teknis sistem netral
+suka lag,-3,Frasa informal keluhan aplikasi sering mengalami lag
+suka stuck,-3,Frasa informal keluhan aplikasi sering macet di tampilan awal
+tidak pernah sesuai,-3,Frasa keluhan jadwal tidak pernah sesuai kenyataan
+saldo belum bertambah,-5,Frasa keluhan transaksi saldo belum masuk/bertambah
+belum bertambah,-4,Frasa keluhan saldo belum bertambah
+tidak nambah,-4,Frasa keluhan saldo tidak bertambah

@@ -1,15 +1,23 @@
 import os
+
 import pandas as pd
 import streamlit as st
 
+from utils.dashboard_ui import apply_academic_theme, render_page_header
+
 st.set_page_config(
-    page_title="Dataset",
+    page_title="Dataset | Analisis Sentimen C-Access",
     page_icon="📄",
     layout="wide",
 )
 
-st.title("📄 Dataset Analisis Sentimen")
-st.markdown("---")
+apply_academic_theme()
+
+render_page_header(
+    title="Dataset Analisis Sentimen",
+    subtitle="Inspeksi dataset mentah, hasil Lexicon-Based Labeling, dan dataset hasil preprocessing.",
+    dataset_name="Ulasan Aplikasi C-Access",
+)
 
 RAW_PATH = "data/raw_dataset.csv"
 LABELED_PATH = "data/labeled_dataset.csv"
@@ -19,7 +27,7 @@ dataset_choice = st.radio(
     "Pilih Sumber Dataset",
     [
         "Dataset Hasil Preprocessing (dataset_preprocessing.csv)",
-        "Dataset Anotasi Manual (labeled_dataset.csv)",
+        "Dataset Hasil Lexicon Labeling (labeled_dataset.csv)",
         "Dataset Mentah Asli (raw_dataset.csv)",
     ],
     horizontal=True,
@@ -28,7 +36,7 @@ dataset_choice = st.radio(
 if dataset_choice.startswith("Dataset Hasil Preprocessing"):
     target_path = PREP_PATH
     download_name = "dataset_preprocessing.csv"
-elif dataset_choice.startswith("Dataset Anotasi Manual"):
+elif dataset_choice.startswith("Dataset Hasil Lexicon Labeling"):
     target_path = LABELED_PATH
     download_name = "labeled_dataset.csv"
 else:
@@ -45,13 +53,16 @@ if target_path == PREP_PATH and "preprocessed_text" in dataset.columns:
     dataset["preprocessed_text"] = dataset["preprocessed_text"].fillna("").astype(str)
     dataset = dataset[dataset["preprocessed_text"].str.strip() != ""].reset_index(drop=True)
 
-st.success(f"Total Dataset ({download_name}) : {len(dataset)} Review")
+if "sentiment" in dataset.columns:
+    dataset["sentiment"] = dataset["sentiment"].fillna("").astype(str).str.strip().str.lower()
+
+st.success(f"Total Dataset ({download_name}): {len(dataset):,} Review")
 st.markdown("---")
 
 col1, col2 = st.columns(2)
 
 with col1:
-    keyword = st.text_input("🔍 Cari Review")
+    keyword = st.text_input("Cari Review")
 
 with col2:
     if "sentiment" in dataset.columns:
@@ -67,7 +78,7 @@ filtered = dataset.copy()
 
 if keyword != "":
     filtered = filtered[
-        filtered["content"].str.contains(keyword, case=False, na=False)
+        filtered["content"].fillna("").astype(str).str.contains(keyword, case=False, na=False)
     ]
 
 if sentiment != "Semua" and "sentiment" in filtered.columns:
@@ -80,7 +91,7 @@ st.markdown("---")
 csv = filtered.to_csv(index=False).encode("utf-8-sig")
 
 st.download_button(
-    label="⬇ Download Dataset",
+    label="Download Dataset",
     data=csv,
     file_name=download_name,
     mime="text/csv",
@@ -88,9 +99,9 @@ st.download_button(
 
 if "sentiment" in dataset.columns:
     st.markdown("---")
-    st.subheader("📊 Statistik Sentimen")
+    st.subheader("Statistik Sentimen")
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Total Review", len(dataset))
-    c2.metric("Positif", int((dataset["sentiment"] == "positif").sum()))
-    c3.metric("Negatif", int((dataset["sentiment"] == "negatif").sum()))
-    c4.metric("Netral", int((dataset["sentiment"] == "netral").sum()))
+    c1.metric("Total Review", f"{len(dataset):,}")
+    c2.metric("Positif", f"{int((dataset['sentiment'] == 'positif').sum()):,}")
+    c3.metric("Negatif", f"{int((dataset['sentiment'] == 'negatif').sum()):,}")
+    c4.metric("Netral", f"{int((dataset['sentiment'] == 'netral').sum()):,}")
