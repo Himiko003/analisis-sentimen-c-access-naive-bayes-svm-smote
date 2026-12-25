@@ -1,10 +1,49 @@
+# Python
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
+.Python
 .venv/
 venv/
-.env
-.env.*
-!.env.example
+env/
+ENV/
+
+# Testing & Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Logs & OS
+*.log
 .DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
 .vscode/
 .idea/
+
+# Runtime Artifacts (keep directory structure via .gitkeep)
+artifacts/models/*
+!artifacts/models/.gitkeep
+artifacts/metrics/*
+!artifacts/metrics/.gitkeep
+artifacts/figures/*
+!artifacts/figures/.gitkeep
+artifacts/configs/*
+!artifacts/configs/.gitkeep
+artifacts/logs/*
+!artifacts/logs/.gitkeep
+artifacts/runs/*
+!artifacts/runs/.gitkeep
+
+# Interim & Processed Data (keep raw/lexicon and .gitkeep)
+data/interim/*
+!data/interim/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Optional crawled/imported CSV copies (keep primary raw_dataset.csv)
+data/raw/crawled_reviews_*.csv
+data/raw/imported_*.csv
